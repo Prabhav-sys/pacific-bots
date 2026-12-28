@@ -1,11 +1,9 @@
 import "@/styles/tutorials.css";
+import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 
 export const dynamic = "force-dynamic";
 
-/* -------------------------------
-   YouTube URL → Embed converter
--------------------------------- */
 function getYouTubeEmbedUrl(url: string | null) {
   if (!url) return null;
 
@@ -15,14 +13,6 @@ function getYouTubeEmbedUrl(url: string | null) {
 
   return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
-
-type Tutorial = {
-  id: string;
-  title: string;
-  description: string | null;
-  youtube_url: string | null;
-  created_at: string;
-};
 
 export default async function TutorialsPage() {
   const { data: tutorials, error } = await supabase
@@ -36,50 +26,64 @@ export default async function TutorialsPage() {
   }
 
   return (
-    <div className="tutorials-page">
-      {/* HEADER */}
-      <header className="tutorials-header">
+    <div className="page-wrapper">
+      <header className="page-header-wide">
         <span className="section-label">LEARN</span>
-        <h1>Tutorials</h1>
-        <p>Video-first guides on robotics, automation, and engineering.</p>
+        <h1 className="page-title">Tutorials</h1>
+        <p className="page-subtitle">
+          Video-first guides covering robotics engineering, automation
+          pipelines, simulation, and applied intelligence.
+        </p>
       </header>
 
-      {/* LIST */}
-      <section className="tutorials-list">
-        {tutorials && tutorials.length === 0 && (
-          <p className="muted">No tutorials published yet.</p>
-        )}
+      {tutorials && tutorials.length > 0 ? (
+        <section className="tutorials-list">
+          {tutorials.map((t) => {
+            const embedUrl = getYouTubeEmbedUrl(t.youtube_url);
 
-        {tutorials?.map((t) => {
-          const embedUrl = getYouTubeEmbedUrl(t.youtube_url);
-
-          return (
-            <article key={t.id} className="tutorial-card">
-              {/* VIDEO */}
-              {embedUrl && (
-                <div className="tutorial-video">
-                  <iframe
-                    src={embedUrl}
-                    title={t.title}
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              )}
-
-              {/* INFO */}
-              <div className="tutorial-info">
-                <h2>{t.title}</h2>
-
-                {t.description && (
-                  <p className="tutorial-desc">{t.description}</p>
+            return (
+              <article key={t.id} className="tutorial-card">
+                {embedUrl && (
+                  <div className="tutorial-video">
+                    <iframe
+                      src={embedUrl}
+                      title={t.title}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
                 )}
-              </div>
-            </article>
-          );
-        })}
-      </section>
+
+                <div className="tutorial-info">
+                  <span className="case-date">
+                    {new Date(t.created_at).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <h2>{t.title}</h2>
+                  {t.description && (
+                    <p className="tutorial-desc">{t.description}</p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      ) : (
+        <div className="empty-state">
+          <h3>No tutorials published yet</h3>
+          <p>
+            Hands-on video walkthroughs and lab demos are on the way. Check
+            back soon or explore our About page.
+          </p>
+          <Link href="/about" className="btn-secondary">
+            About Pacific Bots
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

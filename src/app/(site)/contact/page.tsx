@@ -2,67 +2,7 @@
 
 import "@/styles/contact.css";
 import { useState } from "react";
-
-/* ===============================
-   Inline SVG Icons (No deps)
-================================ */
-
-function IconMail() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M4 6h16v12H4z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M4 6l8 6 8-6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
-  );
-}
-
-function IconPhone() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M4 3h6l2 5-3 2a14 14 0 006 6l2-3 5 2v6c-10 0-18-8-18-18z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
-  );
-}
-
-function IconInstagram() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <rect
-        x="3"
-        y="3"
-        width="18"
-        height="18"
-        rx="5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <circle cx="17" cy="7" r="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-/* ===============================
-   Contact Page
-================================ */
+import { Mail, Instagram, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -73,11 +13,13 @@ export default function ContactPage() {
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setSuccess(false);
+    setError(null);
 
     try {
       const res = await fetch("/api/contact", {
@@ -88,12 +30,16 @@ export default function ContactPage() {
 
       const data = await res.json();
 
-      if (!data.success) throw new Error();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Unable to send message right now.");
+      }
 
       setSuccess(true);
       setForm({ name: "", email: "", message: "" });
     } catch {
-      alert("Failed to send message. Try again.");
+      setError(
+        "Failed to send your message. Please try again or email us directly."
+      );
     } finally {
       setLoading(false);
     }
@@ -101,47 +47,35 @@ export default function ContactPage() {
 
   return (
     <section className="contact-page">
-      {/* HERO */}
       <div className="contact-hero">
-        <span className="contact-label">CONTACT</span>
+        <span className="section-label">CONTACT</span>
 
         <h1 className="contact-title">
-          Let’s build something <span>meaningful</span>
+          Let&apos;s build something{" "}
+          <span className="hero-gradient-text">meaningful</span>
         </h1>
 
         <p className="contact-subtitle">
-          Have a question, collaboration idea, or just want to say hello?
-          Reach out — we read everything.
+          Have a research question, collaboration proposal, or automation
+          challenge? Reach out — we read every message.
         </p>
       </div>
 
-      {/* MAIN GRID */}
       <div className="contact-grid">
-        {/* LEFT — INFO */}
         <div className="contact-info">
           <h2>Get in touch</h2>
 
           <p>
-            Whether it’s research, automation, robotics, or collaboration —
-            feel free to connect through any channel below.
+            Whether it&apos;s robotics research, applied AI workflows, or
+            technical collaboration — connect through any channel below.
           </p>
 
           <div className="contact-links">
             <a
-              href="https://www.instagram.com/prashant._.kumar15/?utm_source=ig_web_button_share_sheet"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-link"
-            >
-              <IconInstagram />
-              <span>Instagram</span>
-            </a>
-
-            <a
               href="mailto:pacificbotsofficial@gmail.com"
               className="contact-link"
             >
-              <IconMail />
+              <Mail size={18} />
               <span>pacificbotsofficial@gmail.com</span>
             </a>
 
@@ -149,53 +83,61 @@ export default function ContactPage() {
               href="mailto:pkumarofficial02@gmail.com"
               className="contact-link"
             >
-              <IconMail />
+              <Mail size={18} />
               <span>pkumarofficial02@gmail.com</span>
             </a>
 
+            <a
+              href="https://www.instagram.com/prashant._.kumar15/?utm_source=ig_web_button_share_sheet"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-link"
+            >
+              <Instagram size={18} />
+              <span>Instagram — @prashant._.kumar15</span>
+            </a>
+
             <div className="contact-link disabled">
-              <IconPhone />
-              <span>Phone: xxxxxx</span>
+              <Clock size={18} />
+              <span>Typical response: within 24–48 hours</span>
             </div>
           </div>
         </div>
 
-        {/* RIGHT — FORM */}
         <div className="contact-form-card">
           <h3>Send a message</h3>
 
           <form className="contact-form" onSubmit={handleSubmit}>
             <div className="form-group">
-              <label>Name</label>
+              <label htmlFor="contact-name">Name</label>
               <input
+                id="contact-name"
                 type="text"
                 placeholder="Your name"
                 value={form.name}
-                onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
               />
             </div>
 
             <div className="form-group">
-              <label>Email</label>
+              <label htmlFor="contact-email">Email</label>
               <input
+                id="contact-email"
                 type="email"
                 placeholder="you@example.com"
                 value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
               />
             </div>
 
             <div className="form-group">
-              <label>Message</label>
+              <label htmlFor="contact-message">Message</label>
               <textarea
+                id="contact-message"
                 rows={5}
-                placeholder="Tell us what’s on your mind…"
+                placeholder="Tell us about your project or question…"
                 value={form.message}
                 onChange={(e) =>
                   setForm({ ...form, message: e.target.value })
@@ -209,8 +151,30 @@ export default function ContactPage() {
             </button>
 
             {success && (
-              <p className="contact-success">
-                Message sent successfully.
+              <p
+                className="contact-success"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                }}
+              >
+                <CheckCircle2 size={16} /> Message sent successfully.
+              </p>
+            )}
+
+            {error && (
+              <p
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                  color: "var(--danger)",
+                  fontSize: "0.9rem",
+                  marginTop: "0.75rem",
+                }}
+              >
+                <AlertCircle size={16} /> {error}
               </p>
             )}
           </form>
